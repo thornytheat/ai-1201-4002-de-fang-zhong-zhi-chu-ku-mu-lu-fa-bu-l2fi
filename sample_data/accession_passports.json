@@ -1,0 +1,227 @@
+{
+  "actor": "nursery-desk",
+  "roles": [
+    "grower"
+  ],
+  "clock": 12000,
+  "effective": 9600,
+  "request": {
+    "text": "millet spring",
+    "context": {
+      "window": [
+        12000,
+        15000
+      ],
+      "purpose": "spring-nursery",
+      "grams": 50,
+      "accept_licenses": [
+        "local-grower"
+      ]
+    },
+    "limit": 4
+  },
+  "initial": {
+    "records": [
+      {
+        "id": "seed-11",
+        "label": "Spring millet passport",
+        "group": "grain",
+        "text": "Millet spring lots can be dispatched after packet weighing. Retain the accession label.",
+        "tags": [],
+        "roles": [
+          "grower"
+        ],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "origin": "East conservation plot",
+          "lot": "GM-14-W",
+          "viability_until": 16500,
+          "grams": 260,
+          "distribution": "local-grower",
+          "baseline": 1.4,
+          "permitted_use": [
+            "spring-nursery"
+          ],
+          "release": "XG-13"
+        }
+      },
+      {
+        "id": "seed-30",
+        "label": "Spring millet quarantined",
+        "group": "grain",
+        "text": "Millet spring is available only for the internal germination study.",
+        "tags": [],
+        "roles": [
+          "researcher"
+        ],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "origin": "trial greenhouse",
+          "lot": "EX-9",
+          "viability_until": 14000,
+          "grams": 900,
+          "distribution": "research-only",
+          "baseline": 7.0
+        }
+      },
+      {
+        "id": "seed-43",
+        "label": "Late millet rotation",
+        "group": "grain",
+        "text": "Millet spring rotation has an expired test report.",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "origin": "Upper hill",
+          "lot": "LM-70",
+          "viability_until": 11500,
+          "grams": 600,
+          "distribution": "local-grower",
+          "baseline": 0.3
+        }
+      },
+      {
+        "id": "seed-82",
+        "label": "Flatland bean passport",
+        "group": "pulse",
+        "text": "Flatland bean requires a signed propagation request.",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "origin": "North field",
+          "lot": "BB-11",
+          "viability_until": 19000,
+          "grams": 400,
+          "distribution": "local-grower",
+          "baseline": 0.8
+        }
+      },
+      {
+        "id": "scheduled-replacement",
+        "label": "Spring millet passport",
+        "group": "grain",
+        "text": "Millet spring lots can be dispatched after packet weighing. Retain the accession label.",
+        "tags": [],
+        "roles": [
+          "grower"
+        ],
+        "begin": 12060,
+        "until": 21600,
+        "updated": 12060,
+        "meta": {
+          "origin": "East conservation plot",
+          "lot": "GM-14-W",
+          "viability_until": 16500,
+          "grams": 260,
+          "distribution": "local-grower",
+          "baseline": 1.4,
+          "permitted_use": [
+            "spring-nursery"
+          ],
+          "release": "XG-13"
+        }
+      },
+      {
+        "id": "invalid-record",
+        "label": "",
+        "group": "grain",
+        "text": "Millet spring lots can be dispatched after packet weighing. Retain the accession label.",
+        "tags": [],
+        "roles": [
+          "grower"
+        ],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "origin": "East conservation plot",
+          "lot": "GM-14-W",
+          "viability_until": 16500,
+          "grams": 260,
+          "distribution": "local-grower",
+          "baseline": 1.4,
+          "permitted_use": [
+            "spring-nursery"
+          ],
+          "release": "XG-13"
+        }
+      }
+    ],
+    "rules": [],
+    "signals": [],
+    "campaigns": [],
+    "exposures": [],
+    "config": {}
+  },
+  "incident": {
+    "effective": 11000,
+    "expected_cursor": 1,
+    "patch": {
+      "changes": [
+        {
+          "action": "withdraw",
+          "id": "seed-11",
+          "at": 11000
+        },
+        {
+          "action": "upsert",
+          "id": "seed-11",
+          "at": 10900,
+          "record": {
+            "id": "seed-11",
+            "label": "Spring millet passport",
+            "group": "grain",
+            "text": "Millet spring lots can be dispatched after packet weighing. Retain the accession label.",
+            "tags": [],
+            "roles": [
+              "grower"
+            ],
+            "begin": 9600,
+            "until": 21600,
+            "updated": 9950,
+            "meta": {
+              "origin": "East conservation plot",
+              "lot": "GM-14-W",
+              "viability_until": 16500,
+              "grams": 260,
+              "distribution": "local-grower",
+              "baseline": 1.4,
+              "permitted_use": [
+                "spring-nursery"
+              ],
+              "release": "XG-13"
+            }
+          }
+        },
+        {
+          "action": "error",
+          "id": "malformed",
+          "at": 11000
+        }
+      ],
+      "holds": [
+        {
+          "id": "*",
+          "begin": 10900,
+          "until": 12600,
+          "reason": "scheduled rights review"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "normal": "prepare-nursery-manifest",
+    "degraded": "manual-review",
+    "first": "seed-11"
+  }
+}
