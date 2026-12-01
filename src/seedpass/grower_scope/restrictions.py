@@ -1,4 +1,5 @@
 from ..domain import InputError, integer, string_set, wording
+from ..dispatch_forecast import dispatch_verdict
 from .contracts import Admission
 
 
@@ -51,3 +52,16 @@ def extra_gate(brief, accession):
     if accession.get('grams',0) < brief.get('grams',25):
         return 'propagation-quantity-unavailable'
     return ''
+
+
+def hard_dispatch_gate(brief, accession, at, near_expiry_seconds):
+    """Hard rejection before a lot may occupy any retrieval/ranking slot.
+
+    Operational quantity/transit constraints are enforced first; the shared
+    transport forecast then rejects lots whose germination certificate is missing
+    or already expired by the estimated arrival.
+    """
+    reason = extra_gate(brief, accession)
+    if reason:
+        return reason, None
+    return dispatch_verdict(brief, accession, at, near_expiry_seconds)

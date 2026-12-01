@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from ..domain import InputError, integer, string_set
+from ..dispatch_forecast import arrival_of, certificate_expiry
 from .contracts import Instruction, identifier, integral
 
 
@@ -7,7 +8,7 @@ from .contracts import Instruction, identifier, integral
 class SeedPassport:
     origin: str
     lot: str
-    tests_until: int
+    tests_until: int | None
     grams: int
     license: str
 
@@ -15,7 +16,7 @@ class SeedPassport:
     def register(cls, record):
         arrival = identifier(record, 'origin')
         lot = identifier(record, 'lot')
-        expires = integral(record, 'viability_until', 0, largest=2**52)
+        expires = certificate_expiry(record.propagation_data)
         reserve = integral(record, 'grams', 0)
         license = identifier(record, 'distribution')
         if not (lot and arrival and license):
@@ -28,13 +29,22 @@ def issue(query, selection):
     exports = string_set(query.propagation_plan.get('accept_licenses', []), 'acceptable distribution forms')
     result = []
     invalid = 0
+    expired_on_arrival = 0
     for hit in selection.approved_lots:
         try:
             passport = SeedPassport.register(hit.record)
         except InputError:
             invalid += 1
             continue
-        if passport.tests_until <= query.at or passport.grams < grams:
+        if passport.tests_until is None:
+            invalid += 1
+            continue
+        arrival = arrival_of(query.propagation_plan, hit.record.propagation_data, query.at)
+        # The certificate must still be valid at the estimated arrival, not just at issue time.
+        if passport.tests_until <= arrival:
+            expired_on_arrival += 1
+            continue
+        if passport.grams < grams:
             invalid += 1
             continue
         if exports and passport.license not in exports:
@@ -42,11 +52,14 @@ def issue(query, selection):
             continue
         result.append({'id':hit.record.key, 'lot':passport.lot,'origin':passport.origin,
                        'grams':grams, 'approval':passport.license,'test_valid_before':passport.tests_until,
+                       'estimated_arrival':arrival,
                        'passage':hit.passport_basis.get('quote','')})
     if not result:
-        return Instruction.manual('refer-to-seed-bank', expired_or_incomplete=invalid)
+        return Instruction.manual('refer-to-seed-bank', expired_or_incomplete=invalid,
+                                  expired_on_arrival=expired_on_arrival)
     return Instruction('prepare-nursery-manifest', tuple(result), ('confirm-packet-weight',),
-                       details={'alternatives':len(result),'requested_grams':grams})
+                       details={'alternatives':len(result),'requested_grams':grams,
+                                'rejected_expired_on_arrival':expired_on_arrival})
 
 
 def checks_for(instruction):

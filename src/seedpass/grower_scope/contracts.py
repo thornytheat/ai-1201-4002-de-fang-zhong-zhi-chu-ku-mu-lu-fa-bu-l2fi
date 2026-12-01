@@ -26,6 +26,8 @@ class Admission(NamedTuple):
 class Restriction:
     key: str
     zones: frozenset
+    origins: frozenset
+    destinations: frozenset
     start: int
     end: int
     reason: str
@@ -40,14 +42,26 @@ class Restriction:
         if span[1] <= span[0]:
             raise InputError('open close endpoints must be increasing')
         restricted_zones = string_set(data.get('zones',[]),'restriction region')
+        stopped_origins = string_set(data.get('origins',[]),'origin shipment hold')
+        stopped_destinations = string_set(data.get('destinations',[]),'destination shipment hold')
         note = wording(data.get('reason','unavailable'),'restriction justification',120)
-        return cls(chosen,restricted_zones,*span,note)
+        return cls(chosen,restricted_zones,stopped_origins,stopped_destinations,*span,note)
 
     def applies(self, asset, inquiry):
         if self.key not in ('*',asset.key) or not self.start<=inquiry.at<self.end:
             return False
-        location = inquiry.propagation_plan.get('zone','')
-        return not self.zones or location in self.zones
+        plan = inquiry.propagation_plan
+        location = plan.get('zone','')
+        if self.zones and location not in self.zones:
+            return False
+        origin = wording(asset.propagation_data.get('origin',''),'lot origin',120)
+        if self.origins and origin not in self.origins:
+            return False
+        # Destination/收货地 holds only engage when the loan order names a destination.
+        destination = wording(plan.get('destination', location),'delivery destination',96)
+        if self.destinations and (not destination or destination not in self.destinations):
+            return False
+        return True
 
 
 class HoldIndex:

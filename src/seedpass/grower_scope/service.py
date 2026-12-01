@@ -1,8 +1,9 @@
 from collections import Counter
 from dataclasses import replace
 from ..domain import InputError
+from ..dispatch_forecast import near_expiry_settings
 from .contracts import HoldIndex
-from .restrictions import allowed, explain_constraints, extra_gate
+from .restrictions import allowed, explain_constraints, hard_dispatch_gate
 
 
 def filter_records(query, source, frame):
@@ -11,13 +12,15 @@ def filter_records(query, source, frame):
     holds = HoldIndex.parse(frame.data.get('holds',()))
     denials = Counter({'invalid-restriction':holds.invalid} if holds.invalid else {})
     propagation_plan = frame.data.get('config',{})
+    near_expiry_seconds, _ = near_expiry_settings(propagation_plan.get('ranking',{}))
     results = []
     for item in source.records:
         if holds.blocked(item,query):
             denials['active-withdrawal'] += 1
             continue
         try:
-            rejection = extra_gate(query.propagation_plan,item.propagation_data)
+            rejection, forecast = hard_dispatch_gate(
+                query.propagation_plan,item.propagation_data,query.at,near_expiry_seconds)
             if rejection:
                 denials[rejection] += 1
                 continue
@@ -26,7 +29,9 @@ def filter_records(query, source, frame):
             denials['invalid-operational-metadata'] += 1
             continue
         if approved.allowed:
-            results.append(replace(item,propagation_data={**item.propagation_data,**approved.enrichment}))
+            enriched = {**item.propagation_data, **approved.enrichment,
+                        '_dispatch_forecast':forecast.as_annex(item.propagation_data.get('lot',''))}
+            results.append(replace(item,propagation_data=enriched))
         else:
             denials.update(approved.diagnostics)
     return tuple(results),dict(denials)
